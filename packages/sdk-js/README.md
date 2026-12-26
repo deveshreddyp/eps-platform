@@ -82,4 +82,4 @@ A standalone `signSecretKey(accessKey, timestamp)` helper is also exported if yo
 
 ### Request references
 
-Non-GET calls generate a fresh `client_ref_id` when omitted or null, including multipart uploads. For retries of the same logical operation, supply the same explicit reference on each attempt. GET calls never generate a reference.
+Non-GET calls generate a fresh 20-character hexadecimal `client_ref_id` when omitted or null, including multipart uploads. For retries of the same logical operation, supply the same explicit reference on each attempt. GET calls never generate a reference.

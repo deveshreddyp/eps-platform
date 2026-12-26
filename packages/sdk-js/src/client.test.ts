@@ -58,8 +58,8 @@ describe("EpsClient.call", () => {
 		for (const extra of [{}, { client_ref_id: null }, { client_ref_id: "retry-1" }]) {
 			await client.call("dmt-onboard-sender", Object.freeze({ ...params, ...extra }));
 		}
-		expect(ids[0]).toBeTruthy();
-		expect(ids[1]).toBeTruthy();
+		expect(ids[0]).toMatch(/^[0-9a-f]{20}$/);
+		expect(ids[1]).toMatch(/^[0-9a-f]{20}$/);
 		expect(ids[0]).not.toBe(ids[1]);
 		expect(ids[2]).toBe("retry-1");
 	});
@@ -280,7 +280,7 @@ describe("EpsClient.call", () => {
 		expect(headers["secret-key"]).toBe(GOLDEN); // still signed
 		const body = init!.body as FormData;
 		expect(body).toBeInstanceOf(FormData);
-		expect(body.get("client_ref_id")).toBeTruthy();
+		expect(body.get("client_ref_id")).toMatch(/^[0-9a-f]{20}$/);
 		expect(body.get("modelname")).toBe("Morpho 1300E3");
 		// Object fields become JSON-string form fields.
 		expect(body.get("office_address")).toBe(JSON.stringify(address));

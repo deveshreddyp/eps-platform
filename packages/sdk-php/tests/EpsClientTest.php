@@ -52,8 +52,8 @@ final class EpsClientTest extends TestCase
             $target = $client->resolveTarget('dmt-onboard-sender', $params + $extra);
             $ids[] = json_decode($target['body'], true)['client_ref_id'];
         }
-        $this->assertNotEmpty($ids[0]);
-        $this->assertNotEmpty($ids[1]);
+        $this->assertMatchesRegularExpression('/^[0-9a-f]{20}$/', $ids[0]);
+        $this->assertMatchesRegularExpression('/^[0-9a-f]{20}$/', $ids[1]);
         $this->assertNotSame($ids[0], $ids[1]);
         $this->assertSame('retry-1', $ids[2]);
     }
@@ -153,7 +153,7 @@ final class EpsClientTest extends TestCase
         $this->assertInstanceOf(\CURLFile::class, $target['body']['pan_card']);
         $this->assertInstanceOf(\CURLFile::class, $target['body']['aadhar_front']);
         // Array fields become JSON-string form fields.
-        $this->assertNotEmpty($target['body']['client_ref_id']);
+        $this->assertMatchesRegularExpression('/^[0-9a-f]{20}$/', $target['body']['client_ref_id']);
         $this->assertSame(json_encode($address), $target['body']['office_address']);
         $this->assertSame('Morpho 1300E3', $target['body']['modelname']);
     }

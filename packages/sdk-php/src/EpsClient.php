@@ -107,7 +107,7 @@ final class EpsClient
             'user_code' => $this->userCode,
         ], fn ($v) => $v !== null);
         if ($endpoint['method'] !== 'GET') {
-            $params['client_ref_id'] ??= bin2hex(random_bytes(16));
+            $params['client_ref_id'] ??= bin2hex(random_bytes(10));
         }
         $params = array_merge($defaults, $params);
 
