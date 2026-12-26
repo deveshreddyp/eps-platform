@@ -36,7 +36,26 @@ final class EpsClientTest extends TestCase
         $this->assertStringContainsString('initiator_id=9962981729', $target['url']);
         $this->assertStringContainsString('user_code=20810200', $target['url']);
         $this->assertStringNotContainsString('{customer_id}', $target['url']);
+        $this->assertStringNotContainsString('client_ref_id', $target['url']);
         $this->assertNull($target['body']);
+    }
+
+    public function testWriteReferences(): void
+    {
+        $client = new EpsClient('dev123', 'TEST_ACCESS_KEY_DO_NOT_USE', 'sandbox');
+        $params = [
+            'customer_id' => '9123456789', 'initiator_id' => '9962981729', 'user_code' => '20810200',
+            'name' => 'Example', 'dob' => '1990-05-15', 'residence_address' => '["Example"]',
+        ];
+        $ids = [];
+        foreach ([[], ['client_ref_id' => null], ['client_ref_id' => 'retry-1']] as $extra) {
+            $target = $client->resolveTarget('dmt-onboard-sender', $params + $extra);
+            $ids[] = json_decode($target['body'], true)['client_ref_id'];
+        }
+        $this->assertNotEmpty($ids[0]);
+        $this->assertNotEmpty($ids[1]);
+        $this->assertNotSame($ids[0], $ids[1]);
+        $this->assertSame('retry-1', $ids[2]);
     }
 
     public function testThrowsWhenRequiredParamMissing(): void
@@ -134,6 +153,7 @@ final class EpsClientTest extends TestCase
         $this->assertInstanceOf(\CURLFile::class, $target['body']['pan_card']);
         $this->assertInstanceOf(\CURLFile::class, $target['body']['aadhar_front']);
         // Array fields become JSON-string form fields.
+        $this->assertNotEmpty($target['body']['client_ref_id']);
         $this->assertSame(json_encode($address), $target['body']['office_address']);
         $this->assertSame('Morpho 1300E3', $target['body']['modelname']);
     }
